@@ -1,4 +1,5 @@
-# CrowdGuard — Hybrid Edge AI Crowd Monitoring System
+# 
+Smart AI-Based Crowd Monitoring and Abnormality Detection System in Real-Time Video Surveillance — Hybrid Edge AI Crowd Monitoring System
 
 <p align="center">
   <img src="https://img.shields.io/badge/IEEE-ITS%202025-blue?style=for-the-badge&logo=ieee&logoColor=white"/>
