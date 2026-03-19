@@ -15,7 +15,7 @@ Smart AI-Based Crowd Monitoring and Abnormality Detection System in Real-Time Vi
 
 ## 📌 Overview
 
-CrowdGuard is a complete edge AI pipeline that detects, tracks, and analyses crowd behaviour in real time — without any cloud dependency. Everything runs locally on a Raspberry Pi 4B, making it fast, private, and deployable anywhere.
+Smart AI-Based Crowd Monitoring and Abnormality Detection System in Real-Time Video Surveillance is a complete edge AI pipeline that detects, tracks, and analyses crowd behaviour in real time — without any cloud dependency. Everything runs locally on a Raspberry Pi 4B, making it fast, private, and deployable anywhere.
 
 ---
 
