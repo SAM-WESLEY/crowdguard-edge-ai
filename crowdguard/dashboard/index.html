@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CrowdGuard — Smart AI Crowd Monitoring</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',sans-serif;background:#0a0f1e;color:#fff;min-height:100vh;}
+  header{background:linear-gradient(135deg,#0d1b3e,#1a2a5e);padding:20px 30px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #1e3a6e;}
+  header h1{font-size:24px;font-weight:700;color:#fff;}
+  header span{font-size:13px;color:#7aaef5;background:#0d2050;padding:4px 12px;border-radius:20px;border:1px solid #1a56db;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;padding:30px;}
+  .card{background:#0d1b3e;border:1px solid #1e3a6e;border-radius:16px;padding:24px;text-align:center;}
+  .card .label{font-size:12px;color:#7aaef5;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .card .value{font-size:48px;font-weight:800;color:#fff;}
+  .card .value.red{color:#ef4444;}
+  .card .value.green{color:#22c55e;}
+  .card .value.orange{color:#f97316;}
+  .badge{display:inline-block;padding:8px 24px;border-radius:30px;font-size:18px;font-weight:700;margin-top:10px;}
+  .badge.safe{background:#14532d;color:#22c55e;border:1px solid #22c55e;}
+  .badge.alert{background:#450a0a;color:#ef4444;border:1px solid #ef4444;animation:pulse 1s infinite;}
+  .badge.anomaly{background:#431407;color:#f97316;border:1px solid #f97316;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+  .chart-box{margin:0 30px 30px;background:#0d1b3e;border:1px solid #1e3a6e;border-radius:16px;padding:24px;}
+  .chart-box h2{font-size:15px;color:#7aaef5;margin-bottom:16px;}
+  canvas{width:100%!important;}
+  footer{text-align:center;padding:20px;color:#334155;font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CrowdGuard</h1>
+  <span>Smart AI-Based Crowd Monitoring & Abnormality Detection</span>
+  <span id="live-badge" style="margin-left:auto;background:#14532d;color:#22c55e;border-color:#22c55e;">LIVE</span>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">People Count</div>
+    <div class="value" id="count">0</div>
+  </div>
+  <div class="card">
+    <div class="label">Crowd Status</div>
+    <div id="status-badge" class="badge safe">SAFE</div>
+  </div>
+  <div class="card">
+    <div class="label">Anomaly Detected</div>
+    <div id="anomaly-badge" class="badge safe">NO</div>
+  </div>
+  <div class="card">
+    <div class="label">Frame Rate</div>
+    <div class="value green" id="fps">0</div>
+    <div style="font-size:13px;color:#334155;margin-top:4px;">FPS</div>
+  </div>
+</div>
+
+<div class="chart-box">
+  <h2>People Count Over Time</h2>
+  <canvas id="chart" height="80"></canvas>
+</div>
+
+<footer>CrowdGuard v2.0 &nbsp;|&nbsp; IEEE ITS 2025 &nbsp;|&nbsp; Sam Wesley S &nbsp;|&nbsp; Karunya Institute of Technology and Sciences</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const labels = [];
+const data   = [];
+const MAX_POINTS = 30;
+
+const ctx = document.getElementById('chart').getContext('2d');
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: 'People Count',
+      data,
+      borderColor: '#1a56db',
+      backgroundColor: 'rgba(26,86,219,0.1)',
+      borderWidth: 2,
+      tension: 0.4,
+      fill: true,
+      pointRadius: 3,
+      pointBackgroundColor: '#1a56db',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#7aaef5' } } },
+    scales: {
+      x: { ticks: { color: '#334155' }, grid: { color: '#1e3a6e' } },
+      y: { ticks: { color: '#334155' }, grid: { color: '#1e3a6e' }, beginAtZero: true }
+    }
+  }
+});
+
+function update() {
+  fetch('/status')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('count').textContent = d.people_count;
+      document.getElementById('fps').textContent   = d.fps;
+
+      const sb = document.getElementById('status-badge');
+      sb.textContent  = d.alert_status;
+      sb.className    = 'badge ' + (d.alert_status === 'ALERT' ? 'alert' : 'safe');
+
+      const ab = document.getElementById('anomaly-badge');
+      ab.textContent = d.anomaly ? 'YES' : 'NO';
+      ab.className   = 'badge ' + (d.anomaly ? 'anomaly' : 'safe');
+
+      const now = new Date().toLocaleTimeString();
+      labels.push(now);
+      data.push(d.people_count);
+      if (labels.length > MAX_POINTS) { labels.shift(); data.shift(); }
+      chart.update();
+    })
+    .catch(() => {
+      document.getElementById('live-badge').textContent = 'OFFLINE';
+      document.getElementById('live-badge').style.background = '#450a0a';
+      document.getElementById('live-badge').style.color = '#ef4444';
+    });
+}
+
+setInterval(update, 1000);
+update();
+</script>
+</body>
+</html>
